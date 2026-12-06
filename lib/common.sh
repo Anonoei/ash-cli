@@ -74,3 +74,15 @@ function ash_pkgman {
     done
     echo "unknown"
 }
+
+function ash_backup_path {
+    # $1 = path. Make room for a fresh install: a symlink is removed, a real
+    # file/dir is moved to "<path>.bak" (replacing any older backup).
+    local p=$1
+    if [[ -L "$p" ]]; then
+        rm "$p"
+    elif [[ -e "$p" ]]; then
+        rm -rf "${p}.bak"
+        mv "$p" "${p}.bak"
+    fi
+}
