@@ -41,33 +41,61 @@ function _ash_uninstall {
 }
 
 function _ash_update {
-    _ash_update_git "$ASH_ROOT" "origin/main"
+    # ash update [--all]: update ash itself, and with --all every installed extra
+    _ash_update_git "$ASH_ROOT"
+    local rc=$?
+    if [[ "$1" == "--all" ]]; then
+        ash extra update
+    fi
+    return $rc
 }
 
 function _ash_update_git {
     # $1 = git root
-    # $2 = checkout
+    # $2 = branch (optional, informational; the upstream is always followed)
+    # Returns: 0 = up to date or skipped, 2 = updated, 1 = error
     local u_root=$1
-    local u_pull=$2
-    if [[ $# -lt 2 ]]; then
-        echo "$0 <git root> <checkout branch>"
-        return
+    if [[ $# -lt 1 ]]; then
+        echo "ash git_update <git root>"
+        return 1
     fi
-
-    old_path=$PWD
-    cd $u_root
 
     ASH_info "ash.install" "Updating $u_root"
 
-    if [[ ! -z $(git fetch --dry-run) ]]; then
-        echo "Pulling..."
-        git pull
-        git checkout $u_pull
-    else
-        echo "Already up to date!"
+    if [[ ! -d "$u_root" ]] || ! git -C "$u_root" rev-parse --git-dir &>/dev/null; then
+        ASH_warn "ash.install" "$u_root is not a git checkout"
+        return 1
     fi
 
-    cd $old_path
+    # Checkouts managed by the dotfiles superproject are updated by its update.sh
+    if [[ -L "$u_root" ]] || [[ -n "$(git -C "$u_root" rev-parse --show-superproject-working-tree 2>/dev/null)" ]]; then
+        echo "Managed by dotfiles, run its update.sh instead."
+        return 0
+    fi
+
+    if [[ -n "$(git -C "$u_root" status --porcelain --untracked-files=no)" ]]; then
+        ASH_warn "ash.install" "$u_root has local changes, skipping update"
+        return 1
+    fi
+
+    if ! git -C "$u_root" fetch --quiet; then
+        ASH_warn "ash.install" "git fetch failed in $u_root"
+        return 1
+    fi
+
+    local behind
+    behind=$(git -C "$u_root" rev-list --count 'HEAD..@{u}' 2>/dev/null)
+    if [[ -z "$behind" ]]; then
+        ASH_warn "ash.install" "$u_root has no upstream branch"
+        return 1
+    elif [[ "$behind" -eq 0 ]]; then
+        echo "Already up to date!"
+        return 0
+    fi
+
+    echo "Pulling $behind commit(s)..."
+    git -C "$u_root" pull --ff-only --quiet || return 1
+    return 2
 }
 
 function _ash_remote_version {
@@ -87,21 +115,10 @@ function _ash_is_updated {
         rver=$(_ash_remote_version)
     fi
 
-    IFS='.' read -r l_major l_minor l_patch <<<"$lver"
-    IFS='.' read -r r_major r_minor r_patch <<<"$rver"
-
-    local is_updated=1  # 0 = remote is newer (update available)
-
-    if [[ $r_major -gt $l_major ]]; then
+    # 0 = remote is newer (update available), 1 = up to date
+    local is_updated=1
+    if [[ "$lver" != "$rver" && -n "$rver" && "$(printf '%s\n%s\n' "$lver" "$rver" | sort -V | tail -n 1)" == "$rver" ]]; then
         is_updated=0
-    elif [[ $r_major -eq $l_major ]]; then
-        if [[ $r_minor -gt $l_minor ]]; then
-            is_updated=0
-        elif [[ $r_minor -eq $l_minor ]]; then
-            if [[ $r_patch -gt $l_patch ]]; then
-                is_updated=0
-            fi
-        fi
     fi
 
     echo "$is_updated"
