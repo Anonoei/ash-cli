@@ -2,7 +2,7 @@
 # shellcheck disable=SC2034  # ASH_* are read by sourced ash.d scripts
 # ASH CLI
 
-if [[ ! -z $ASH_VERSION ]]; then
+if [[ -n "${ASH_VERSION-}" ]]; then
     return
 fi
 
