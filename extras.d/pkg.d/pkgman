@@ -1,10 +1,4 @@
 #!/bin/bash
-
-for pkm in "apt" "yum" "dnf" "zypper" "pacman" "portage" "slackpkg" "brew"; do
-  if [[ $(command -v $pkm) ]]; then
-    echo $pkm
-    exit 0
-  fi
-done
-
-echo "unknown"
+# Prints the detected package manager (implementation lives in lib/common.sh)
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/../../lib/common.sh"
+ash_pkgman
