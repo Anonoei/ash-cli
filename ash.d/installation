@@ -90,16 +90,16 @@ function _ash_is_updated {
     IFS='.' read -r l_major l_minor l_patch <<<"$lver"
     IFS='.' read -r r_major r_minor r_patch <<<"$rver"
 
-    local is_updated=1
+    local is_updated=1  # 0 = remote is newer (update available)
 
     if [[ $r_major -gt $l_major ]]; then
-        update=0
+        is_updated=0
     elif [[ $r_major -eq $l_major ]]; then
         if [[ $r_minor -gt $l_minor ]]; then
-            update=0
+            is_updated=0
         elif [[ $r_minor -eq $l_minor ]]; then
             if [[ $r_patch -gt $l_patch ]]; then
-                update=0
+                is_updated=0
             fi
         fi
     fi
@@ -120,7 +120,7 @@ ASH_CMD=$1
 shift
 case $ASH_CMD in
     help|-h|--help)
-        _ash_state_help $*
+        _ash_installation_help $*
         ;;
     R|reinstall)
         _ash_reinstall $*
