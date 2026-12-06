@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 VAR_FILE="${SCRIPT_DIR}/test.conf"
 VAR_DEFAULT="${SCRIPT_DIR}/test.conf.default"
 
-source $HOME/.local/ash/a.sh
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)/a.sh"
 
 echo "Starting $0"
 echo "  FILE=${VAR_FILE}"

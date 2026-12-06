@@ -2,7 +2,7 @@
 
 VAR_LEVEL=DEBUG
 
-source $HOME/.local/ash/a.sh
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)/a.sh"
 
 echo "Starting $0"
 echo "  LEVEL=${VAR_LEVEL}"
