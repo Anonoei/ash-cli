@@ -53,6 +53,9 @@ case $ASH_CMD in
     new)
         source $ASH_ROOT/ash.d/utils new $*
         ;;
+    update)
+        source $ASH_ROOT/ash.d/installation update "$@"
+        ;;
     version)
         source $ASH_ROOT/ash.d/installation version $*
         ;;
