@@ -1,6 +1,11 @@
 #!/bin/bash
 # Shared helpers for ash-cli, anosh and the ano* installers.
 # Safe to source more than once.
+#
+# Path conventions (env overrides):
+#   XDG_CONFIG_HOME  config root, default $HOME/.config
+#   ASH_PREFIX       install prefix for ash/anosh, default $HOME/.local
+#   ASH_GH_ORG       GitHub org for clone/raw URLs, default anonoei
 
 # GitHub org used for clone/raw URLs; override to use a fork.
 : "${ASH_GH_ORG:=anonoei}"

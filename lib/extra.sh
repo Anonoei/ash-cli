@@ -3,7 +3,7 @@
 #
 #   EXTRA_NAME=anomux              # repo name, used for function prefix + URLs
 #   EXTRA_TITLE=AnoMUX             # display name
-#   EXTRA_DEST="$HOME/.config/tmux"
+#   EXTRA_DEST="${XDG_CONFIG_HOME:-$HOME/.config}/tmux"
 #   EXTRA_CMDS=("l|link;link_plugins")   # optional extra commands
 #   function _extra_anomux_deps { ... }  # optional, run by `deps`
 #   function _extra_anomux_link { ... }  # one per EXTRA_CMDS entry

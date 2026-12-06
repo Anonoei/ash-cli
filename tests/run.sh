@@ -75,6 +75,10 @@ check "backup_path moves" "01" "$([[ -e "$T/p" ]] && echo 1 || echo 0)$([[ -d "$
 ln -s "$T/src" "$T/pl"; ash_backup_path "$T/pl"
 check "backup_path removes link" 0 "$([[ -L "$T/pl" ]] && echo 1 || echo 0)"
 
+# --- XDG ---
+check "ASH_CONFIG follows XDG_CONFIG_HOME" "$T/xdg/ash" "$(unset ASH_VERSION; XDG_CONFIG_HOME="$T/xdg" source "$ROOT/a.sh" >/dev/null; echo "$ASH_CONFIG")"
+check "ASH_CONFIG default" "$HOME/.config/ash" "$(unset ASH_VERSION XDG_CONFIG_HOME; source "$ROOT/a.sh" >/dev/null; echo "$ASH_CONFIG")"
+
 # --- pkgman / urls ---
 [[ -n "$(ash_pkgman)" ]]; check "pkgman non-empty" 0 $?
 check "gh_url" "https://github.com/anonoei/anosh" "$(ash_gh_url anosh)"

@@ -6,7 +6,7 @@ if [[ ! -z $ASH_VERSION ]]; then
 fi
 
 ASH_VERSION="0.4.1"
-ASH_CONFIG="${HOME}/.config/ash"
+ASH_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/ash"
 ASH_EXTRAS=()
 
 ASH_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"

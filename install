@@ -2,8 +2,8 @@
 # (C) Anonoei, Licenced under the MIT license
 
 AINST_SRC="https://github.com/anonoei/ash-cli"
-AINST_ROOT="${HOME}/.local/ash"
-AINST_CONFIG="${HOME}/.config/ash"
+AINST_ROOT="${ASH_PREFIX:-$HOME/.local}/ash"
+AINST_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/ash"
 # ---------------------- #
 
 ARG_REMOVE=0
