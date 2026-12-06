@@ -54,7 +54,7 @@ function _ash_scaffold_run {
             ;;
         U|uninstall)
             echo "Uninstalling..."
-            rm -rf "$EXTRA_DEST"
+            command rm -rf "$EXTRA_DEST"
             echo "${EXTRA_TITLE} has been uninstalled!"
             ;;
         u|update)

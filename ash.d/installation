@@ -32,7 +32,7 @@ function _ash_uninstall {
 
     ASH_warn "ash.install" "Deleting $ASH_ROOT"
 
-    rm -rf $ASH_ROOT
+    command rm -rf "$ASH_ROOT"
     ASH_info "ash.uninstall" "ASH has been uninstalled!"
 
     echo ""
