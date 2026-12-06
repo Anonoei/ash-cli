@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2034  # ASH_* are read by sourced ash.d scripts
 # ASH CLI
 
 if [[ ! -z $ASH_VERSION ]]; then
@@ -23,5 +24,5 @@ mkdir -p $ASH_CONFIG/plugins
 ASH_trace "a.sh" "Initialized!"
 
 function ash {
-    source $ASH_ROOT/ash.d/main $*
+    source $ASH_ROOT/ash.d/main "$@"
 }

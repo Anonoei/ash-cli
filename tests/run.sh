@@ -4,7 +4,9 @@
 # Runs against the checkout it lives in, with a throwaway HOME.
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-export HOME="$(mktemp -d)"
+cd "$ROOT" || exit 1
+HOME="$(mktemp -d)"
+export HOME
 trap 'rm -rf "$HOME"' EXIT
 
 PASS=0
@@ -31,7 +33,7 @@ for f in a.sh install ash.d/* extras.d/* extras.d/pkg.d/* lib/*.sh utils.d/*; do
     bash -n "$ROOT/$f" 2>/dev/null; check "syntax $f" 0 $?
 done
 if command -v shellcheck &>/dev/null; then
-    shellcheck -S error "$ROOT"/lib/*.sh >/dev/null; check "shellcheck lib" 0 $?
+    shellcheck -S warning "$ROOT"/lib/*.sh "$ROOT"/a.sh "$ROOT"/install >/dev/null; check "shellcheck" 0 $?
 fi
 
 # --- is_updated: 0 = update available ---
@@ -80,7 +82,8 @@ check "ASH_CONFIG follows XDG_CONFIG_HOME" "$T/xdg/ash" "$(unset ASH_VERSION; XD
 check "ASH_CONFIG default" "$HOME/.config/ash" "$(unset ASH_VERSION XDG_CONFIG_HOME; source "$ROOT/a.sh" >/dev/null; echo "$ASH_CONFIG")"
 
 # --- pkgman / urls ---
-[[ -n "$(ash_pkgman)" ]]; check "pkgman non-empty" 0 $?
+pm="$(ash_pkgman)"
+check "pkgman non-empty" 1 "$([[ -n "$pm" ]] && echo 1 || echo 0)"
 check "gh_url" "https://github.com/anonoei/anosh" "$(ash_gh_url anosh)"
 check "gh_raw" "https://raw.githubusercontent.com/anonoei/anosh/main/nix/install" "$(ash_gh_raw anosh nix/install)"
 
