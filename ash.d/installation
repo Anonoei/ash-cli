@@ -137,16 +137,16 @@ ASH_CMD=$1
 shift
 case $ASH_CMD in
     help|-h|--help)
-        _ash_installation_help $*
+        _ash_installation_help "$@"
         ;;
     R|reinstall)
-        _ash_reinstall $*
+        _ash_reinstall "$@"
         ;;
     U|uninstall)
-        _ash_uninstall $*
+        _ash_uninstall "$@"
         ;;
     u|update)
-        _ash_update $*
+        _ash_update "$@"
         ;;
     r|reload)
         source $ASH_ROOT/a.sh
@@ -160,12 +160,12 @@ case $ASH_CMD in
         fi
         ;;
     is_updated)
-        _ash_is_updated $*
+        _ash_is_updated "$@"
         ;;
     git_update)
-        _ash_update_git $*
+        _ash_update_git "$@"
         ;;
     *)
-        _ash_fmt_help_unk "ash config" $ASH_CMD $*
+        _ash_fmt_help_unk "ash config" $ASH_CMD "$@"
         ;;
 esac

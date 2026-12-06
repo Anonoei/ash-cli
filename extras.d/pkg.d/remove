@@ -1,12 +1,17 @@
+if [[ $# -eq 0 ]]; then
+    echo "Usage:  ash extra pkg remove <package>..." >&2
+    return 1
+fi
+
 case $ASH_PKGMAN in
     yum|dnf)
-        sudo $ASH_PKGMAN remove $*
+        sudo $ASH_PKGMAN remove "$@"
         ;;
     apt)
-        sudo $ASH_PKGMAN remove $*
+        sudo $ASH_PKGMAN remove "$@"
         ;;
     pacman)
-        sudo $ASH_PKGMAN -Rs $*
+        sudo $ASH_PKGMAN -Rs "$@"
         ;;
     *)
         echo "Unknown package manager: $ASH_PKGMAN"

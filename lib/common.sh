@@ -57,11 +57,16 @@ function ash_backup_and_link {
     ln -s "$src" "$dest"
 }
 
+function ash_is_git {
+    # true if $1 is a git checkout (also submodules, where .git is a file)
+    git -C "$1" rev-parse --git-dir &>/dev/null
+}
+
 function ash_git_clone_or_update {
     # $1 = url, $2 = destination
     local url=$1 dest=$2
     ash_require git || return 1
-    if [[ -d "$dest/.git" ]]; then
+    if ash_is_git "$dest"; then
         git -C "$dest" pull --ff-only --quiet
     else
         git clone "$url" "$dest"
@@ -90,4 +95,84 @@ function ash_backup_path {
         rm -rf "${p}.bak"
         mv "$p" "${p}.bak"
     fi
+}
+
+# ---------------------------------------------------------------------------
+# Installer skeleton shared by every ano* installer.
+#
+#   AINST_NAME=anomux  AINST_TITLE=AnoMUX
+#   AINST_SRC="${AINST_SRC:-$(ash_gh_url anomux)}"   # env override for tests/forks
+#   AINST_ROOT=...                                   # where it is installed
+#   AINST_CLONE=...                                  # optional: git checkout path if not AINST_ROOT
+#   AINST_BANNER=(...)                               # optional, lines printed first
+#   function anomux_pre  { ash_backup_path "$AINST_ROOT"; }   # fresh installs only
+#   function anomux_post { ...; }                             # every run, must be idempotent
+#   function anomux_early / anomux_done                       # optional: after arg parsing / at the end
+#   function anomux_arg  { case $1 in -x) ...; return 0;; esac; return 1; }  # optional
+#   function anomux_help { echo "  -x ...."; }                                # optional
+#   if [ "${BASH_SOURCE[0]}" -ef "$0" ]; then ash_installer_main "$@"; fi
+#
+# A fresh install backs up what is in the way and clones. An existing checkout
+# is fast-forwarded in place, keeping local changes.
+# ---------------------------------------------------------------------------
+
+function _ash_inst_hook {
+    local fn="${AINST_NAME}_$1"
+    shift
+    declare -F "$fn" &>/dev/null || return 127
+    "$fn" "$@"
+}
+
+function ash_installer_help {
+    echo "${AINST_TITLE} installer"
+    echo ""
+    echo "Arguments:"
+    echo "  -h|--help..................show this message"
+    _ash_inst_hook help
+}
+
+function ash_installer_parse {
+    local arg
+    for arg in "$@"; do
+        case $arg in
+            -h|--help)
+                ash_installer_help
+                exit 0
+                ;;
+            *)
+                if ! _ash_inst_hook arg "$arg"; then
+                    echo "Unknown argument! $arg" >&2
+                    exit 1
+                fi
+                ;;
+        esac
+    done
+}
+
+function ash_installer_main {
+    ash_installer_parse "$@"
+    _ash_inst_hook early
+    local line
+    for line in "${AINST_BANNER[@]}"; do
+        echo "$line"
+    done
+    ash_require git || exit 10
+
+    local dest="${AINST_CLONE:-$AINST_ROOT}"
+
+    if ash_is_git "$dest"; then
+        echo "Updating ${AINST_TITLE}..."
+        ash_git_clone_or_update "$AINST_SRC" "$dest" || exit 1
+    else
+        local rc=0
+        _ash_inst_hook pre || rc=$?
+        if [[ $rc -eq 127 ]]; then # no pre hook defined
+            ash_backup_path "$dest"
+        fi
+        echo "Cloning ${AINST_TITLE}..."
+        ash_git_clone_or_update "$AINST_SRC" "$dest" || exit 1
+    fi
+    _ash_inst_hook post
+    _ash_inst_hook "done"
+    return 0
 }

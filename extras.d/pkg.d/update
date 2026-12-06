@@ -1,12 +1,17 @@
+# Refresh package metadata and upgrade installed packages
 case $ASH_PKGMAN in
     yum|dnf)
-        sudo $ASH_PKGMAN update
+        sudo $ASH_PKGMAN upgrade
         ;;
     apt)
-        sudo $ASH_PKGMAN update
+        sudo $ASH_PKGMAN update && sudo $ASH_PKGMAN upgrade
         ;;
     pacman)
-        sudo $ASH_PKGMAN -Sy
+        # -Sy without -u would leave the system partially upgraded
+        sudo $ASH_PKGMAN -Syu
+        ;;
+    brew)
+        $ASH_PKGMAN update && $ASH_PKGMAN upgrade
         ;;
     *)
         echo "Unknown package manager: $ASH_PKGMAN"

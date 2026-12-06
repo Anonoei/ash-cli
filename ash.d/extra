@@ -48,13 +48,13 @@ function _ash_extra_plugs {
     local extra="$1"
     shift
     if [[ "$extra" == "pkg" ]]; then
-        source $ASH_ROOT/extras.d/pkg $*
+        source $ASH_ROOT/extras.d/pkg "$@"
         return
     elif [[ "$(_ash_extra_is_installed $extra)" == "0" ]]; then
-        _ash_fmt_help_unk "ash extra $extra" $*
+        _ash_fmt_help_unk "ash extra $extra" "$@"
         return
     fi
-    source $ASH_CONFIG/plugins/$extra/main $*
+    source $ASH_CONFIG/plugins/$extra/main "$@"
 }
 
 function _ash_extra_list {
@@ -81,25 +81,25 @@ ASH_CMD=$1
 shift
 case $ASH_CMD in
     help|-h|--help)
-        _ash_extra_help $*
+        _ash_extra_help "$@"
         ;;
     ls)
-        _ash_extra_list $*
+        _ash_extra_list "$@"
         ;;
     u|update)
-        _ash_extra_update $*
+        _ash_extra_update "$@"
         ;;
     i|install)
-        _ash_extra_install $*
+        _ash_extra_install "$@"
         ;;
     U|uninstall)
-        _ash_extra_uninstall $*
+        _ash_extra_uninstall "$@"
         ;;
     # Internal / not meant for CLI users
     is_installed)
-        _ash_extra_is_installed $*
+        _ash_extra_is_installed "$@"
         ;;
     *)
-        _ash_extra_plugs $ASH_CMD $*
+        _ash_extra_plugs $ASH_CMD "$@"
         ;;
 esac

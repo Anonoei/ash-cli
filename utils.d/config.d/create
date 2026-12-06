@@ -53,7 +53,7 @@ function _ash_config_parse {
             ;;
     esac
 
-    _ash_config_parse $*
+    _ash_config_parse "$@"
 }
 
 if [[ $# -eq 0 ]]; then
@@ -67,7 +67,7 @@ shift
 ARG_FILE=
 ARG_DEFAULT=
 
-_ash_config_parse $*
+_ash_config_parse "$@"
 
 
 # --- Main module --- #

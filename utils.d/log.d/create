@@ -64,7 +64,7 @@ function _ash_logger_parse {
             ;;
     esac
 
-    _ash_logger_parse $*
+    _ash_logger_parse "$@"
 }
 
 if [[ $# -eq 0 ]]; then
@@ -78,7 +78,7 @@ shift
 ARG_LEVEL=
 ARG_FILE=
 
-_ash_logger_parse $*
+_ash_logger_parse "$@"
 
 
 # --- Main module --- #

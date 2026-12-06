@@ -28,16 +28,16 @@ ASH_CMD=$1
 shift
 case $ASH_CMD in
     help|-h|--help)
-        _ash_pkg_help $*
+        _ash_pkg_help "$@"
         ;;
     i|install)
-        source $ASH_ROOT/extras.d/pkg.d/install $*
+        source $ASH_ROOT/extras.d/pkg.d/install "$@"
         ;;
     r|remove)
-        source $ASH_ROOT/extras.d/pkg.d/remove $*
+        source $ASH_ROOT/extras.d/pkg.d/remove "$@"
         ;;
     u|update)
-        source $ASH_ROOT/extras.d/pkg.d/update $*
+        source $ASH_ROOT/extras.d/pkg.d/update "$@"
         ;;
     *)
         _ash_pkg_help

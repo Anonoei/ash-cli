@@ -1,73 +1,60 @@
 # ASH CLI installer
+# shellcheck disable=SC2034  # AINST_* are read by lib/common.sh
 # (C) Anonoei, Licenced under the MIT license
 
-AINST_SRC="https://github.com/anonoei/ash-cli"
+# --- bootstrap shared helpers (installed copy, else fetched) --- #
+if ! declare -F ash_installer_main &>/dev/null; then
+    _ASH_LIB="${ASH_ROOT:-${ASH_PREFIX:-$HOME/.local}/ash}/lib/common.sh"
+    [[ -f "$_ASH_LIB" ]] && source "$_ASH_LIB"
+    if ! declare -F ash_installer_main &>/dev/null; then
+        source <(curl -fsSL "https://raw.githubusercontent.com/${ASH_GH_ORG:-anonoei}/ash-cli/main/lib/common.sh") || { echo "Failed to fetch ash-cli lib" >&2; exit 1; }
+    fi
+fi
+# --------------------------------------------------------------- #
+
+AINST_NAME=ash
+AINST_TITLE=ASH
+AINST_SRC="${AINST_SRC:-$(ash_gh_url ash-cli)}"
 AINST_ROOT="${ASH_PREFIX:-$HOME/.local}/ash"
 AINST_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/ash"
-# ---------------------- #
 
 ARG_REMOVE=0
 
-function _show_help {
-    echo "ASH installer"
-    echo ""
-    echo "Arguments:"
-    echo "  -h|--help..................show this message"
+function ash_help {
     echo "  -c|--config................delete ash/config"
 }
-
-function _parse_args {
-    if [[ $# -eq 0 ]]; then
-        return
-    fi
-    AINST_ARG=$1
-    shift
-    case $AINST_ARG in
-        -h|--help)
-            _show_help
-            exit 0
-            ;;
-        -c|--config)
-            ARG_REMOVE=1
-            ;;
-        *)
-            echo "Unknown argument! $AINST_ARG"
-            exit 1
-            ;;
+function ash_arg {
+    case $1 in
+        -c|--config) ARG_REMOVE=1 ;;
+        *) return 1 ;;
     esac
-    _parse_args "$@"
 }
 
 function ash_remove_config {
-    rm -rf $AINST_CONFIG
+    rm -rf "$AINST_CONFIG"
 }
 
-function ash_pre {
-    [[ -d "${AINST_ROOT}" ]] && rm -rf "${AINST_ROOT}"
-    mkdir -p $AINST_CONFIG/plugins
-}
-
-function ash_post {
-    if [[ ! -f "$AINST_CONFIG/ash.conf" ]]; then
-        echo "Copying default configuration..."
-        cp $AINST_ROOT/ash.conf.defaults $AINST_CONFIG/ash.conf
-    fi
-}
-
-if [ "${BASH_SOURCE[0]}" -ef "$0" ]
-then
-    _parse_args "$@"
-
+function ash_early {
     if [[ $ARG_REMOVE -eq 1 ]]; then
         echo "Removing $AINST_CONFIG"
         ash_remove_config
     fi
+}
 
-    ash_pre
-    echo "Cloning ASH..."
-    git clone $AINST_SRC "$AINST_ROOT"
-    ash_post
+function ash_pre {
+    ash_backup_path "${AINST_ROOT}"
+    mkdir -p "$AINST_CONFIG/plugins"
+}
 
+function ash_post {
+    mkdir -p "$AINST_CONFIG/plugins"
+    if [[ ! -f "$AINST_CONFIG/ash.conf" ]]; then
+        echo "Copying default configuration..."
+        cp "$AINST_ROOT/ash.conf.defaults" "$AINST_CONFIG/ash.conf"
+    fi
+}
+
+function ash_done {
     echo ""
     echo "ASH is installed!"
     echo ""
@@ -75,4 +62,8 @@ then
     echo ""
     echo "source $AINST_ROOT/a.sh"
     echo ""
+}
+
+if [ "${BASH_SOURCE[0]}" -ef "$0" ]; then
+    ash_installer_main "$@"
 fi
